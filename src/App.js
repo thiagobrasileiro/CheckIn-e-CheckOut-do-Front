@@ -1,24 +1,31 @@
-import logo from './logo.svg';
-import './App.css';
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Login} from "./components/Login";
+import { Dashboard } from "./components/Dashboard";
+import { Menu } from "./components/Menu";
+import { Home } from "./components/Home";
+import { Inicio } from "./components/Inicio";
+import {Cadastro} from "./components/Cadastro";
+import { Postos } from "./components/Postos";
+import { Checkin } from "./components/Checkin";
+import {Checkout} from "./components/CheckOut";
+
+
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <BrowserRouter>
+    <Menu/>
+    <Routes>
+    <Route path='/' element={<Inicio/>} />
+    <Route path='/cadastro' element={<Cadastro/>} />
+    <Route path='/login' element={<Login/>} />
+    <Route path='/home' element={<Home/>} />
+    <Route path='/dashboard' element={<Dashboard/>} />
+    <Route path='/postos' element={<Postos/>} />
+    <Route path="/checkin" element={<Checkin/>} />
+    <Route path="/checkout" element={<Checkout />} />
+    </Routes>
+    </BrowserRouter>
   );
 }
 
