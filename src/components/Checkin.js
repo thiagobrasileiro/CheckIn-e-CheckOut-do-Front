@@ -1,81 +1,104 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { apiFetch } from "../services/api";
 
 export function Checkin() {
   const navigate = useNavigate();
 
   const [postoId, setPostoId] = useState(null);
+  const [postoNome, setPostoNome] = useState("");
   const [arquivo, setArquivo] = useState(null);
-
-  const userId = 1;
+  const [mensagem, setMensagem] = useState("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    const logado = localStorage.getItem("logado");
     const postoSalvo = localStorage.getItem("postoSelecionado");
+    const nomeSalvo = localStorage.getItem("postoSelecionadoNome");
+
+    if (!logado) {
+      alert("Você precisa fazer login primeiro");
+      navigate("/login");
+      return;
+    }
 
     if (!postoSalvo) {
       alert("Nenhum posto selecionado!");
-      navigate("/");
+      navigate("/postos");
       return;
     }
 
     setPostoId(postoSalvo);
-  }, []);
+    setPostoNome(nomeSalvo || `Posto ${postoSalvo}`);
+  }, [navigate]);
 
-  function handleCheckin() {
+  async function handleCheckin(event) {
+    event.preventDefault();
+
     if (!arquivo) {
-      alert("Envie um arquivo!");
+      setMensagem("Envie uma foto para confirmar o check-in.");
       return;
     }
 
-    const reader = new FileReader();
+    const formData = new FormData();
+    formData.append("PostoId", postoId);
+    formData.append("foto", arquivo);
 
-    reader.onload = function () {
-      const registros = JSON.parse(localStorage.getItem("registros")) || [];
-
-      const ativo = registros.find(
-        (r) => r.userId === userId && r.checkout === null
-      );
-
-      if (ativo) {
-        alert("Você já fez check-in!");
-        return;
-      }
-
-      registros.push({
-        userId,
-        postoId,
-        checkin: new Date().toISOString(),
-        checkout: null,
-        arquivoCheckin: reader.result
+    try {
+      setLoading(true);
+      const data = await apiFetch("/check/in", {
+        method: "POST",
+        body: formData,
       });
 
-      localStorage.setItem("registros", JSON.stringify(registros));
-
-      alert("Check-in realizado!");
-      navigate("/");
-    };
-
-    reader.readAsDataURL(arquivo);
+      setMensagem(`Check-in realizado no ${data.posto} às ${data.horario}`);
+      setTimeout(() => navigate("/postos"), 1200);
+    } catch (error) {
+      console.error(error);
+      setMensagem(error.message || "Erro ao realizar check-in.");
+    } finally {
+      setLoading(false);
+    }
   }
 
-  return React.createElement(
-    "div",
-    null,
-    React.createElement("h2", null, "Check-in - Posto " + postoId),
+  return (
+    <div className="fire-shell grid min-h-screen place-items-center px-4 py-10">
+      <form onSubmit={handleCheckin} className="fire-panel w-full max-w-xl rounded-3xl p-8">
+        <span className="inline-flex rounded-full bg-fire-100 px-3 py-1 text-xs font-black uppercase text-fire-700">
+          Registro de entrada
+        </span>
+        <h1 className="mb-2 mt-4 text-3xl font-black text-rescue-ink">Check-in</h1>
+        <p className="mb-6 text-sm font-medium text-slate-600">
+          Posto selecionado: <strong>{postoNome}</strong>
+        </p>
 
-    React.createElement("input", {
-      type: "file",
-      onChange: (e) => setArquivo(e.target.files[0])
-    }),
+        <label className="mb-2 block text-sm font-black text-slate-700">Foto de confirmação</label>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => setArquivo(e.target.files[0])}
+          required
+          className="fire-input"
+        />
 
-    React.createElement("br"),
-    React.createElement("br"),
+        {arquivo && (
+          <p className="mt-3 text-sm font-bold text-slate-500">
+            Arquivo selecionado: {arquivo.name}
+          </p>
+        )}
 
-    React.createElement(
-      "button",
-      { onClick: handleCheckin },
-      "Confirmar Check-in"
-    )
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <button type="submit" disabled={loading} className="fire-button">
+            {loading ? "Enviando..." : "Confirmar check-in"}
+          </button>
+          <button type="button" className="fire-button gold-button" onClick={() => navigate("/postos")}>
+            Voltar
+          </button>
+        </div>
+
+        {mensagem && <p className="mt-4 text-center text-sm font-bold text-fire-700">{mensagem}</p>}
+      </form>
+    </div>
   );
 }
 

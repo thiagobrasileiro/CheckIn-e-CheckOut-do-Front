@@ -1,83 +1,103 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { apiFetch } from "../services/api";
 
- export function Checkout() {
+export function Checkout() {
   const navigate = useNavigate();
 
   const [postoId, setPostoId] = useState(null);
+  const [postoNome, setPostoNome] = useState("");
   const [foto, setFoto] = useState(null);
-  const [relatorio, setRelatorio] = useState("");
-
-  const userId = 1;
+  const [mensagem, setMensagem] = useState("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    const logado = localStorage.getItem("logado");
     const postoSalvo = localStorage.getItem("postoSelecionado");
+    const nomeSalvo = localStorage.getItem("postoSelecionadoNome");
+
+    if (!logado) {
+      alert("Você precisa fazer login primeiro");
+      navigate("/login");
+      return;
+    }
 
     if (!postoSalvo) {
       alert("Nenhum posto selecionado!");
-      navigate("/");
+      navigate("/postos");
       return;
     }
 
     setPostoId(postoSalvo);
-  }, []);
+    setPostoNome(nomeSalvo || `Posto ${postoSalvo}`);
+  }, [navigate]);
 
-  function handleCheckout() {
-    if (!foto || relatorio.trim() === "") {
-      alert("Envie foto e relatório!");
+  async function handleCheckout(event) {
+    event.preventDefault();
+
+    if (!foto) {
+      setMensagem("Envie uma foto para confirmar o check-out.");
       return;
     }
 
-    const reader = new FileReader();
+    const formData = new FormData();
+    formData.append("PostoId", postoId);
+    formData.append("foto", foto);
 
-    reader.onload = function () {
-      const registros = JSON.parse(localStorage.getItem("registros")) || [];
+    try {
+      setLoading(true);
+      const data = await apiFetch("/check/out", {
+        method: "POST",
+        body: formData,
+      });
 
-      const registro = registros.find(
-        (r) => r.userId === userId && r.checkout === null
-      );
-
-      if (!registro) {
-        alert("Nenhum check-in encontrado!");
-        return;
-      }
-
-      registro.checkout = new Date().toISOString();
-      registro.fotoCheckout = reader.result;
-      registro.relatorio = relatorio;
-
-      localStorage.setItem("registros", JSON.stringify(registros));
-
-      alert("Check-out realizado!");
-      navigate("/");
-    };
-
-    reader.readAsDataURL(foto);
+      setMensagem(`Check-out realizado no ${data.posto} às ${data.horario}`);
+      setTimeout(() => navigate("/postos"), 1200);
+    } catch (error) {
+      console.error(error);
+      setMensagem(error.message || "Erro ao realizar check-out.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <div>
-      <h2>Check-out - Posto {postoId}</h2>
+    <div className="fire-shell grid min-h-screen place-items-center px-4 py-10">
+      <form onSubmit={handleCheckout} className="fire-panel w-full max-w-xl rounded-3xl p-8">
+        <span className="inline-flex rounded-full bg-fire-100 px-3 py-1 text-xs font-black uppercase text-fire-700">
+          Registro de saída
+        </span>
+        <h1 className="mb-2 mt-4 text-3xl font-black text-rescue-ink">Check-out</h1>
+        <p className="mb-6 text-sm font-medium text-slate-600">
+          Posto selecionado: <strong>{postoNome}</strong>
+        </p>
 
-      <input
-        type="file"
-        accept="image/*"
-        onChange={(e) => setFoto(e.target.files[0])}
-      />
+        <label className="mb-2 block text-sm font-black text-slate-700">Foto de encerramento</label>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => setFoto(e.target.files[0])}
+          required
+          className="fire-input"
+        />
 
-      <br /><br />
+        {foto && (
+          <p className="mt-3 text-sm font-bold text-slate-500">
+            Arquivo selecionado: {foto.name}
+          </p>
+        )}
 
-      <textarea
-        placeholder="Digite o relatório..."
-        value={relatorio}
-        onChange={(e) => setRelatorio(e.target.value)}
-      />
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <button type="submit" disabled={loading} className="fire-button">
+            {loading ? "Enviando..." : "Finalizar check-out"}
+          </button>
+          <button type="button" className="fire-button gold-button" onClick={() => navigate("/postos")}>
+            Voltar
+          </button>
+        </div>
 
-      <br /><br />
-
-      <button onClick={handleCheckout}>
-        Finalizar Check-out
-      </button>
+        {mensagem && <p className="mt-4 text-center text-sm font-bold text-fire-700">{mensagem}</p>}
+      </form>
     </div>
   );
 }
