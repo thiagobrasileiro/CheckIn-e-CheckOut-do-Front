@@ -43,6 +43,7 @@ export function Checkin() {
     const formData = new FormData();
     formData.append("PostoId", postoId);
     formData.append("foto", arquivo);
+    formData.append("dataHoraMillis", arquivo.lastModified);
 
     try {
       setLoading(true);
@@ -51,8 +52,9 @@ export function Checkin() {
         body: formData,
       });
 
-      setMensagem(`Check-in realizado no ${data.posto} às ${data.horario}`);
-      setTimeout(() => navigate("/postos"), 1200);
+      const dataFormatada = new Date(data.horario).toLocaleString("pt-BR");
+      setMensagem(`Check-in realizado por ${data.usuario} no ${data.posto} às ${dataFormatada}`);
+      setTimeout(() => navigate("/postos"), 2000);
     } catch (error) {
       console.error(error);
       setMensagem(error.message || "Erro ao realizar check-in.");

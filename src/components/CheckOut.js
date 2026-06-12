@@ -8,6 +8,8 @@ export function Checkout() {
   const [postoId, setPostoId] = useState(null);
   const [postoNome, setPostoNome] = useState("");
   const [foto, setFoto] = useState(null);
+  const [preventoes, setPreventoes] = useState("");
+  const [queimaduras, setQueimaduras] = useState("");
   const [mensagem, setMensagem] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -40,9 +42,25 @@ export function Checkout() {
       return;
     }
 
+    if (preventoes === "" || queimaduras === "") {
+      setMensagem("Por favor, preencha todos os campos estatísticos.");
+      return;
+    }
+
+    const valPreventoes = parseInt(preventoes);
+    const valQueimaduras = parseInt(queimaduras);
+
+    if (valPreventoes < 0 || valQueimaduras < 0) {
+      setMensagem("Os valores estatísticos não podem ser negativos.");
+      return;
+    }
+
     const formData = new FormData();
     formData.append("PostoId", postoId);
     formData.append("foto", foto);
+    formData.append("dataHoraMillis", foto.lastModified);
+    formData.append("preventoes", valPreventoes);
+    formData.append("queimaduras", valQueimaduras);
 
     try {
       setLoading(true);
@@ -51,8 +69,9 @@ export function Checkout() {
         body: formData,
       });
 
-      setMensagem(`Check-out realizado no ${data.posto} às ${data.horario}`);
-      setTimeout(() => navigate("/postos"), 1200);
+      const dataFormatada = new Date(data.horario).toLocaleString("pt-BR");
+      setMensagem(`Check-out realizado por ${data.usuario} no ${data.posto} às ${dataFormatada}`);
+      setTimeout(() => navigate("/postos"), 2000);
     } catch (error) {
       console.error(error);
       setMensagem(error.message || "Erro ao realizar check-out.");
@@ -86,6 +105,42 @@ export function Checkout() {
             Arquivo selecionado: {foto.name}
           </p>
         )}
+
+        <div className="mt-6 border-t border-slate-100 pt-6">
+          <h2 className="mb-4 text-lg font-black text-rescue-ink">Estatísticas do Plantão (Obrigatório)</h2>
+          
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-black text-slate-700 uppercase tracking-wide">
+                Prevenções Feitas
+              </label>
+              <input
+                type="number"
+                min="0"
+                placeholder="0"
+                value={preventoes}
+                onChange={(e) => setPreventoes(e.target.value)}
+                required
+                className="fire-input"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-black text-slate-700 uppercase tracking-wide">
+                Queimaduras (Água-Viva)
+              </label>
+              <input
+                type="number"
+                min="0"
+                placeholder="0"
+                value={queimaduras}
+                onChange={(e) => setQueimaduras(e.target.value)}
+                required
+                className="fire-input"
+              />
+            </div>
+          </div>
+        </div>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <button type="submit" disabled={loading} className="fire-button">
