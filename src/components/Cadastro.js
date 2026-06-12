@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../services/api";
 
@@ -9,6 +9,16 @@ export function Cadastro() {
   const [mensagem, setMensagem] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const logado = localStorage.getItem("logado") === "true";
+    const tipo = localStorage.getItem("tipo");
+
+    if (!logado || tipo !== "ADMIN") {
+      alert("Acesso restrito. Apenas administradores podem acessar a tela de cadastro.");
+      navigate("/");
+    }
+  }, [navigate]);
 
   async function handleCadastro(event) {
     event.preventDefault();

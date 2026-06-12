@@ -10,6 +10,7 @@ export function Postos() {
   const [mensagem, setMensagem] = useState("");
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const isAdmin = localStorage.getItem("tipo") === "ADMIN";
 
   useEffect(() => {
     const logado = localStorage.getItem("logado");
@@ -95,7 +96,9 @@ export function Postos() {
             </span>
             <h2 className="mt-3 text-4xl font-black text-rescue-ink">Postos de atendimento</h2>
             <p className="mt-2 max-w-2xl font-medium text-slate-600">
-              Cadastre, edite e registre entrada ou saída da equipe com foto.
+              {isAdmin 
+                ? "Cadastre, edite e registre entrada ou saída da equipe com foto." 
+                : "Registre entrada ou saída da equipe com foto."}
             </p>
           </div>
           <div className="rounded-2xl bg-fire-700 px-5 py-4 text-white shadow-command">
@@ -104,33 +107,35 @@ export function Postos() {
           </div>
         </section>
 
-        <form onSubmit={salvarPosto} className="fire-panel mb-8 grid gap-3 rounded-3xl p-5 md:grid-cols-[1fr_1.4fr_auto_auto]">
-          <input
-            placeholder="Nome do posto"
-            value={posto}
-            onChange={(e) => setPosto(e.target.value)}
-            required
-            className="fire-input"
-          />
+        {isAdmin && (
+          <form onSubmit={salvarPosto} className="fire-panel mb-8 grid gap-3 rounded-3xl p-5 md:grid-cols-[1fr_1.4fr_auto_auto]">
+            <input
+              placeholder="Nome do posto"
+              value={posto}
+              onChange={(e) => setPosto(e.target.value)}
+              required
+              className="fire-input"
+            />
 
-          <input
-            placeholder="Descrição"
-            value={descricao}
-            onChange={(e) => setDescricao(e.target.value)}
-            required
-            className="fire-input"
-          />
+            <input
+              placeholder="Descrição"
+              value={descricao}
+              onChange={(e) => setDescricao(e.target.value)}
+              required
+              className="fire-input"
+            />
 
-          <button type="submit" className="fire-button">
-            {postoEditando ? "Salvar edição" : "Cadastrar posto"}
-          </button>
-
-          {postoEditando && (
-            <button type="button" className="fire-button gold-button" onClick={limparFormulario}>
-              Cancelar
+            <button type="submit" className="fire-button">
+              {postoEditando ? "Salvar edição" : "Cadastrar posto"}
             </button>
-          )}
-        </form>
+
+            {postoEditando && (
+              <button type="button" className="fire-button gold-button" onClick={limparFormulario}>
+                Cancelar
+              </button>
+            )}
+          </form>
+        )}
 
         {loading && <p className="font-bold text-fire-700">Carregando postos...</p>}
         {mensagem && <p className="mb-4 font-bold text-fire-700">{mensagem}</p>}
@@ -160,12 +165,14 @@ export function Postos() {
                 </button>
               </div>
 
-              <button
-                className="mt-3 w-full rounded-xl border border-fire-100 bg-white px-4 py-3 font-black text-fire-700 transition hover:bg-fire-50"
-                onClick={() => editarPosto(postoItem)}
-              >
-                Editar posto
-              </button>
+              {isAdmin && (
+                <button
+                  className="mt-3 w-full rounded-xl border border-fire-100 bg-white px-4 py-3 font-black text-fire-700 transition hover:bg-fire-50"
+                  onClick={() => editarPosto(postoItem)}
+                >
+                  Editar posto
+                </button>
+              )}
             </article>
           ))}
         </section>

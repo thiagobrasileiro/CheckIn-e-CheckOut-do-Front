@@ -1,6 +1,21 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 export function Menu() {
+  const location = useLocation(); // Força re-renderização quando a rota muda
+  const navigate = useNavigate();
+
+  const logado = localStorage.getItem("logado") === "true";
+  const tipo = localStorage.getItem("tipo");
+
+  const handleLogout = () => {
+    localStorage.removeItem("logado");
+    localStorage.removeItem("token");
+    localStorage.removeItem("tipo");
+    localStorage.removeItem("usuario_nome");
+    localStorage.removeItem("usuario_cpf");
+    navigate("/");
+  };
+
   return (
     <nav className="sticky top-0 z-30 border-b border-fire-100 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
@@ -20,10 +35,21 @@ export function Menu() {
 
         <div className="flex flex-wrap items-center justify-end gap-1">
           <Link className="nav-link" to="/">Inicio</Link>
-          <Link className="nav-link" to="/cadastro">Cadastro</Link>
-          <Link className="nav-link" to="/login">Login</Link>
-          <Link className="nav-link" to="/dashboard">Dashboard</Link>
-          <Link className="nav-link" to="/postos">Postos</Link>
+          
+          {logado ? (
+            <>
+              {tipo === "ADMIN" && (
+                <Link className="nav-link" to="/cadastro">Cadastro</Link>
+              )}
+              <Link className="nav-link" to="/dashboard">Dashboard</Link>
+              <Link className="nav-link" to="/postos">Postos</Link>
+              <button onClick={handleLogout} className="nav-link cursor-pointer border-0 bg-transparent text-left">
+                Sair
+              </button>
+            </>
+          ) : (
+            <Link className="nav-link" to="/login">Login</Link>
+          )}
         </div>
       </div>
     </nav>
