@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../services/api";
+import { criarPreviewImagem, salvarRegistroLocal } from "../services/registrosPostos";
 
 export function Checkout() {
   const navigate = useNavigate();
@@ -56,6 +57,7 @@ export function Checkout() {
     }
 
     const formData = new FormData();
+    formData.append("postoId", postoId);
     formData.append("PostoId", postoId);
     formData.append("foto", foto);
     formData.append("dataHoraMillis", foto.lastModified);
@@ -64,13 +66,28 @@ export function Checkout() {
 
     try {
       setLoading(true);
+      const fotoPreview = await criarPreviewImagem(foto);
       const data = await apiFetch("/check/out", {
         method: "POST",
         body: formData,
       });
 
-      const dataFormatada = new Date(data.horario).toLocaleString("pt-BR");
-      setMensagem(`Check-out realizado por ${data.usuario} no ${data.posto} às ${dataFormatada}`);
+      salvarRegistroLocal({
+        tipo: "checkout",
+        postoId,
+        postoNome,
+        usuario: data.usuario || localStorage.getItem("usuario_nome") || "Operador",
+        horario: data.horario || new Date().toISOString(),
+        preventoes: valPreventoes,
+        queimaduras: valQueimaduras,
+        fotoPreview,
+      });
+
+      const horario = data?.horario || new Date().toISOString();
+      const usuario = data?.usuario || localStorage.getItem("usuario_nome") || "Operador";
+      const posto = data?.posto || postoNome;
+      const dataFormatada = new Date(horario).toLocaleString("pt-BR");
+      setMensagem(`Check-out realizado por ${usuario} no ${posto} às ${dataFormatada}`);
       setTimeout(() => navigate("/postos"), 2000);
     } catch (error) {
       console.error(error);

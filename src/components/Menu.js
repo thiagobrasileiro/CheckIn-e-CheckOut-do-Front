@@ -1,7 +1,6 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export function Menu() {
-  const location = useLocation(); // Força re-renderização quando a rota muda
   const navigate = useNavigate();
 
   const logado = localStorage.getItem("logado") === "true";
@@ -39,7 +38,10 @@ export function Menu() {
           {logado ? (
             <>
               {tipo === "ADMIN" && (
-                <Link className="nav-link" to="/cadastro">Cadastro</Link>
+                <>
+                  <Link className="nav-link" to="/cadastro">Cadastro</Link>
+                  <Link className="nav-link" to="/acompanhamento">Acompanhamento</Link>
+                </>
               )}
               <Link className="nav-link" to="/dashboard">Dashboard</Link>
               <Link className="nav-link" to="/postos">Postos</Link>

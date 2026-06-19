@@ -8,6 +8,7 @@ import {Cadastro} from "./components/Cadastro";
 import { Postos } from "./components/Postos";
 import { Checkin } from "./components/Checkin";
 import {Checkout} from "./components/CheckOut";
+import { Acompanhamento } from "./components/Acompanhamento";
 
 
 
@@ -21,6 +22,7 @@ function App() {
     <Route path='/login' element={<Login/>} />
     <Route path='/home' element={<Home/>} />
     <Route path='/dashboard' element={<Dashboard/>} />
+    <Route path='/acompanhamento' element={<Acompanhamento/>} />
     <Route path='/postos' element={<Postos/>} />
     <Route path="/checkin" element={<Checkin/>} />
     <Route path="/checkout" element={<Checkout />} />
